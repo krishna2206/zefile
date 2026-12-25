@@ -378,7 +378,7 @@ func TestTouchUpdatesLastSeen(t *testing.T) {
 	}
 
 	f.advance(time.Hour)
-	f.svc.Touch(ctx, session.ID)
+	f.svc.Touch(ctx, session.ID, "10.0.0.2")
 
 	updated, _, err := f.svc.Lookup(ctx, token)
 	if err != nil {
@@ -386,6 +386,9 @@ func TestTouchUpdatesLastSeen(t *testing.T) {
 	}
 	if !updated.LastSeenAt.After(session.LastSeenAt) {
 		t.Errorf("LastSeenAt = %v, want later than %v", updated.LastSeenAt, session.LastSeenAt)
+	}
+	if updated.IP != "10.0.0.2" {
+		t.Errorf("IP = %q, want the address last seen", updated.IP)
 	}
 }
 

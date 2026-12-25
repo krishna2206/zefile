@@ -9,12 +9,12 @@ import (
 	"io"
 	"log/slog"
 	"mime"
-	"net"
 	"net/http"
 	"path"
 	"sort"
 	"strings"
 
+	"github.com/krishna2206/zefile/internal/clientip"
 	"github.com/krishna2206/zefile/internal/share"
 	"github.com/krishna2206/zefile/internal/storage"
 )
@@ -320,7 +320,7 @@ func (s *Server) serveShareFile(w http.ResponseWriter, r *http.Request, ctx cont
 	// Count and log the download, but never let a bookkeeping failure deny a
 	// legitimate one. A HEAD is a client checking, not a download.
 	if r.Method != http.MethodHead {
-		_ = s.shares.RecordDownload(ctx, shareID, clientIP(r), r.UserAgent())
+		_ = s.shares.RecordDownload(ctx, shareID, clientip.FromRequest(r), r.UserAgent())
 	}
 
 	s.setHeaders(w, p, info.Size, r.URL.Query().Get("download") == "1")
@@ -508,21 +508,6 @@ func writeShareError(w http.ResponseWriter, err error) {
 	default:
 		http.Error(w, "this link is invalid or has expired", http.StatusNotFound)
 	}
-}
-
-// clientIP is the caller's address for the access log, honouring a reverse
-// proxy's X-Forwarded-For before falling back to the connection.
-func clientIP(r *http.Request) string {
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		if i := strings.IndexByte(xff, ','); i >= 0 {
-			return strings.TrimSpace(xff[:i])
-		}
-		return strings.TrimSpace(xff)
-	}
-	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
-		return host
-	}
-	return r.RemoteAddr
 }
 
 func (s *Server) open(ctx context.Context, p storage.Path) (storage.File, storage.FileInfo, error) {

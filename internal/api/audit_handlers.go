@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+
+	"github.com/krishna2206/zefile/internal/clientip"
 )
 
 // audit records an action, attributing it to the request's caller. It is a
@@ -18,7 +20,7 @@ func (s *Server) audit(r *http.Request, action, target string, details map[strin
 	if c, ok := callerFrom(r.Context()); ok {
 		actorID = c.user.ID
 	}
-	s.auditLog.Record(r.Context(), actorID, clientIP(r), action, target, details)
+	s.auditLog.Record(r.Context(), actorID, clientip.FromRequest(r), action, target, details)
 }
 
 // auditAs records an action attributed to a specific account, for the endpoints
@@ -28,7 +30,7 @@ func (s *Server) auditAs(r *http.Request, actorID int64, action, target string, 
 	if s.auditLog == nil {
 		return
 	}
-	s.auditLog.Record(r.Context(), actorID, clientIP(r), action, target, details)
+	s.auditLog.Record(r.Context(), actorID, clientip.FromRequest(r), action, target, details)
 }
 
 type auditEntryResponse struct {

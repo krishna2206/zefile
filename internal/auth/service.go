@@ -610,13 +610,16 @@ func (s *Service) Lookup(ctx context.Context, token string) (Session, User, erro
 	return toSession(row.Session), toUser(row.User), nil
 }
 
-// Touch records activity on a session, for the active-sessions screen.
+// Touch records activity on a session, for the active-sessions screen. The
+// address follows the activity: a session outlives the network it was opened
+// from, and the screen should say where the device is now.
 //
 // Failure is not fatal: losing a last-seen timestamp must never break a
 // request that was otherwise perfectly authenticated.
-func (s *Service) Touch(ctx context.Context, sessionID int64) {
+func (s *Service) Touch(ctx context.Context, sessionID int64, address string) {
 	_ = s.writes.TouchSession(ctx, sqlcgen.TouchSessionParams{
 		LastSeenAt: s.now().Unix(),
+		Ip:         address,
 		ID:         sessionID,
 	})
 }

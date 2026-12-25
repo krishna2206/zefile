@@ -8,6 +8,7 @@ import (
 
 	"github.com/krishna2206/zefile/internal/audit"
 	"github.com/krishna2206/zefile/internal/auth"
+	"github.com/krishna2206/zefile/internal/clientip"
 )
 
 type invitationResponse struct {
@@ -140,7 +141,7 @@ func (s *Server) handleInvitationAccept(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	token, session, err := s.auth.CreateSession(r.Context(), user.ID, r.UserAgent(), clientIP(r))
+	token, session, err := s.auth.CreateSession(r.Context(), user.ID, r.UserAgent(), clientip.FromRequest(r))
 	if err != nil {
 		writeError(w, r, err)
 		return

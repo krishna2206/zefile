@@ -220,15 +220,16 @@ func (q *Queries) RevokeSessionForUser(ctx context.Context, arg RevokeSessionFor
 }
 
 const touchSession = `-- name: TouchSession :exec
-UPDATE sessions SET last_seen_at = ? WHERE id = ?
+UPDATE sessions SET last_seen_at = ?, ip = ? WHERE id = ?
 `
 
 type TouchSessionParams struct {
 	LastSeenAt int64
+	Ip         string
 	ID         int64
 }
 
 func (q *Queries) TouchSession(ctx context.Context, arg TouchSessionParams) error {
-	_, err := q.db.ExecContext(ctx, touchSession, arg.LastSeenAt, arg.ID)
+	_, err := q.db.ExecContext(ctx, touchSession, arg.LastSeenAt, arg.Ip, arg.ID)
 	return err
 }

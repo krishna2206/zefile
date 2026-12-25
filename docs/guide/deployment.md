@@ -24,12 +24,26 @@ Zefile deploys cleanly on [Dokploy](https://dokploy.com). Use the reference
 compose file, set the two domains in the Dokploy UI, and point the storage
 volume at a host directory. Dokploy handles TLS and routing for both hostnames.
 
-## Forwarded headers
+## Client IP addresses
 
-Zefile deliberately ignores `X-Forwarded-For` for rate limiting and audit: it is
-trivially forged, and trusting it without knowing the proxy in front would let
-anyone reset their own rate limit. If you need accurate client IPs in the audit
-log, this is a known trade-off favouring safety.
+The sessions screen, the audit log, share accesses and login throttling all use
+the visitor's real address. There is nothing to configure: a forwarded header is
+believed only when the hop before it is known to set it.
+
+- **Behind a reverse proxy** — when the connection comes from a private or
+  loopback address, Zefile reads `X-Real-Ip`, then the last entry of
+  `X-Forwarded-For`. Make sure your proxy sets one of them; Traefik does by
+  default.
+- **Behind Cloudflare** — when the address found that way is one of
+  [Cloudflare's](https://www.cloudflare.com/ips/), Zefile reads
+  `CF-Connecting-IP`. It works with the proxied (orange cloud) setting and any
+  reverse proxy that passes that header through, Traefik and Dokploy included.
+- **Direct connections** — every forwarded header is ignored, since a client
+  could forge it to slip past the login rate limit.
+
+If sessions all show the same city, far from where you are, the address recorded
+is probably that of another CDN in front of your proxy. Only Cloudflare is
+recognised.
 
 ## Backups
 

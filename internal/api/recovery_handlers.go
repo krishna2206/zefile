@@ -1,6 +1,10 @@
 package api
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/krishna2206/zefile/internal/clientip"
+)
 
 // Recovery codes are the emailless way to reset a forgotten password. A fresh
 // set is issued when an account is created; a user can regenerate the set from
@@ -20,7 +24,7 @@ func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &body) {
 		return
 	}
-	if err := s.auth.ResetPasswordWithCode(r.Context(), body.Username, body.Code, body.NewPassword, clientIP(r)); err != nil {
+	if err := s.auth.ResetPasswordWithCode(r.Context(), body.Username, body.Code, body.NewPassword, clientip.FromRequest(r)); err != nil {
 		writeError(w, r, err)
 		return
 	}

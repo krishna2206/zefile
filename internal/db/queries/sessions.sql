@@ -36,7 +36,7 @@ WHERE user_id = ? AND id != ? AND revoked_at IS NULL;
 DELETE FROM sessions WHERE expires_at < ?;
 
 -- name: TouchSession :exec
-UPDATE sessions SET last_seen_at = ? WHERE id = ?;
+UPDATE sessions SET last_seen_at = ?, ip = ? WHERE id = ?;
 
 -- name: ListSessionsForUser :many
 SELECT * FROM sessions

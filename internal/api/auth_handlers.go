@@ -9,6 +9,7 @@ import (
 
 	"github.com/krishna2206/zefile/internal/audit"
 	"github.com/krishna2206/zefile/internal/auth"
+	"github.com/krishna2206/zefile/internal/clientip"
 )
 
 // maxBodyBytes bounds a JSON request. None of these endpoints takes anything
@@ -53,7 +54,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := s.auth.Authenticate(r.Context(), body.Username, body.Password, clientIP(r))
+	user, err := s.auth.Authenticate(r.Context(), body.Username, body.Password, clientip.FromRequest(r))
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -74,7 +75,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	token, session, err := s.auth.CreateSession(r.Context(), user.ID, r.UserAgent(), clientIP(r))
+	token, session, err := s.auth.CreateSession(r.Context(), user.ID, r.UserAgent(), clientip.FromRequest(r))
 	if err != nil {
 		writeError(w, r, err)
 		return
@@ -151,7 +152,7 @@ func (s *Server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, session, err := s.auth.CreateSession(r.Context(), user.ID, r.UserAgent(), clientIP(r))
+	token, session, err := s.auth.CreateSession(r.Context(), user.ID, r.UserAgent(), clientip.FromRequest(r))
 	if err != nil {
 		writeError(w, r, err)
 		return
