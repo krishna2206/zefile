@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.11.0](https://github.com/krishna2206/zefile/compare/v0.10.0...v0.11.0) (2026-12-25)
+
+
+### Features
+
+* fit the interface to a phone ([4f812e4](https://github.com/krishna2206/zefile/commit/4f812e4cb79429b96dfc7aac606e7b8a85079cc0))
+* show a flag for each session, and its IP address on hover ([4aa024e](https://github.com/krishna2206/zefile/commit/4aa024e02239ff5e3c3e6c9546bc44151fedea9c))
+* show the IP address next to the location of a session ([9d5ab08](https://github.com/krishna2206/zefile/commit/9d5ab080599a9246b0e16ca7206e8d1dfd71e5a7))
+
+
+### Bug Fixes
+
+* record the visitor's IP behind Cloudflare, not Cloudflare's ([9961857](https://github.com/krishna2206/zefile/commit/99618579901e64a2832565413b5b3a8e60dacfb8))
+* update golang.org/x/image against GO-2026-6222 ([cdf0450](https://github.com/krishna2206/zefile/commit/cdf0450cfee229741971d08926e16fac64a49876))
+
 ## [0.10.0](https://github.com/krishna2206/zefile/compare/v0.9.0...v0.10.0) (2026-08-10)
 
 
