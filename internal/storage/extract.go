@@ -153,7 +153,7 @@ func preflightZip(zr *zip.Reader) error {
 // unpack writes every entry of the archive under dstRoot, enforcing the byte
 // and ratio ceilings against what is actually written.
 func (l *Local) unpack(ctx context.Context, zr *zip.Reader, dstRoot string, progress func(done, total int64)) error {
-	if err := l.root.Mkdir(dstRoot, 0o755); err != nil && !errors.Is(err, os.ErrExist) {
+	if err := l.root.Mkdir(dstRoot, 0o755); err != nil && !errors.Is(err, os.ErrExist) { // #nosec G301 -- the user's own tree, readable like any other on the host
 		return mapErr(err)
 	}
 
@@ -213,7 +213,7 @@ func (l *Local) extractFile(ctx context.Context, entry *zip.File, rel string, al
 	}
 	defer src.Close()
 
-	dst, err := l.root.OpenFile(rel, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	dst, err := l.root.OpenFile(rel, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) // #nosec G302 -- the user's own tree, readable like any other on the host
 	if err != nil {
 		return 0, mapErr(err)
 	}
@@ -253,7 +253,7 @@ func (l *Local) extractFile(ctx context.Context, entry *zip.File, rel string, al
 // mkdirAllUnder creates rel and any missing parents, all already validated by
 // safeJoin, treating an existing directory as success.
 func (l *Local) mkdirAllUnder(rel string) error {
-	if err := l.root.MkdirAll(rel, 0o755); err != nil && !errors.Is(err, os.ErrExist) {
+	if err := l.root.MkdirAll(rel, 0o755); err != nil && !errors.Is(err, os.ErrExist) { // #nosec G301 -- the user's own tree, readable like any other on the host
 		return mapErr(err)
 	}
 	return nil
@@ -308,7 +308,7 @@ func (l *Local) newTempDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := l.root.Mkdir(base, 0o755); err != nil {
+	if err := l.root.Mkdir(base, 0o755); err != nil { // #nosec G301 -- the user's own tree, readable like any other on the host
 		return "", mapErr(err)
 	}
 	return base, nil

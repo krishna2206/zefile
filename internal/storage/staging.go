@@ -188,7 +188,7 @@ func (l *Local) CommitStage(ctx context.Context, id StageID, to Path) error {
 	}
 	// Staged files are private while they are partial; the finished file gets
 	// the ordinary mode so it behaves like anything else in the tree.
-	return mapErr(l.root.Chmod(toRel, 0o644))
+	return mapErr(l.root.Chmod(toRel, 0o644)) // #nosec G302 -- the user's own tree, readable like any other on the host
 }
 
 // OpenStage opens a staged file for reading, so a checksum can be computed

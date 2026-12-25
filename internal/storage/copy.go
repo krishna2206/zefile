@@ -208,7 +208,7 @@ func (l *Local) copyDirInto(ctx context.Context, srcRel, dstRel string, report f
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if err := l.root.Mkdir(dstRel, 0o755); err != nil && !errors.Is(err, os.ErrExist) {
+	if err := l.root.Mkdir(dstRel, 0o755); err != nil && !errors.Is(err, os.ErrExist) { // #nosec G301 -- the user's own tree, readable like any other on the host
 		return mapErr(err)
 	}
 
@@ -252,7 +252,7 @@ func (l *Local) copyInto(ctx context.Context, fromRel, tmpRel string) error {
 	}
 	defer src.Close()
 
-	dst, err := l.root.OpenFile(tmpRel, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	dst, err := l.root.OpenFile(tmpRel, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) // #nosec G302 -- the user's own tree, readable like any other on the host
 	if err != nil {
 		return mapErr(err)
 	}

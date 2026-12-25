@@ -290,7 +290,7 @@ func (l *Local) Create(ctx context.Context, p Path) (WriteFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	f, err := l.root.OpenFile(rel, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+	f, err := l.root.OpenFile(rel, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644) // #nosec G302 -- the user's own tree, readable like any other on the host
 	if err != nil {
 		return nil, mapErr(err)
 	}
@@ -312,7 +312,7 @@ func (l *Local) Mkdir(ctx context.Context, p Path) error {
 	if err != nil {
 		return err
 	}
-	return mapErr(l.root.Mkdir(rel, 0o755))
+	return mapErr(l.root.Mkdir(rel, 0o755)) // #nosec G301 -- the user's own tree, readable like any other on the host
 }
 
 // MkdirAll implements [FS].
@@ -332,7 +332,7 @@ func (l *Local) MkdirAll(ctx context.Context, p Path) error {
 	if err != nil {
 		return err
 	}
-	return mapErr(l.root.MkdirAll(rel, 0o755))
+	return mapErr(l.root.MkdirAll(rel, 0o755)) // #nosec G301 -- the user's own tree, readable like any other on the host
 }
 
 // Move implements [FS].
