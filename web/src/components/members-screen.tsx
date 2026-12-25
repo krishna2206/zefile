@@ -14,6 +14,7 @@ import { api, ApiError, type Invitation, type User, type UserSummary } from '@/a
 import { GroupsSection } from '@/components/groups-section'
 import { formatRelativeTime } from '@/lib/files'
 import { Button } from '@/components/ui/button'
+import { MenuButton } from '@/components/app-sidebar'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -104,6 +105,7 @@ export function MembersScreen({ me }: { me: User }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        <MenuButton />
         <h1 className="font-serif text-xl font-semibold tracking-tight">Members</h1>
         <Button className="ml-auto gap-2" size="sm" onClick={() => setInviting(true)}>
           <UserPlus />

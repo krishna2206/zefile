@@ -17,6 +17,7 @@ import {
   CaretUp as ChevronUp,
   ClipboardText,
   Copy as CopyIcon,
+  DotsThreeVertical,
   DownloadSimple as Download,
   Eye,
   FileZip,
@@ -61,7 +62,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
-import { Sidebar } from '@/components/app-sidebar'
+import { MenuButton, OpenMenu, Sidebar } from '@/components/app-sidebar'
 import { CreateContextItems, type CreateActions } from '@/components/create-menu'
 import { TrashScreen } from '@/components/trash-screen'
 import { SharesScreen } from '@/components/shares-screen'
@@ -165,6 +166,7 @@ type ClickIntent = 'replace' | 'toggle' | 'range'
 
 type EntryActions = {
   select: (entry: Entry, intent: ClickIntent) => void
+  click: (entry: Entry, e: MouseEvent) => void
   open: (entry: Entry) => void
   download: (entry: Entry) => void
   downloadZip: (entry: Entry) => void
@@ -261,6 +263,8 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
   })
   const [dialog, setDialog] = useState<DialogState | null>(null)
   const [selection, setSelection] = useState<Set<string>>(() => new Set())
+  const [menuOpen, setMenuOpen] = useState(false)
+  const openMenu = useCallback(() => setMenuOpen(true), [])
   const [anchor, setAnchor] = useState<string | null>(null)
   const [screen, setScreen] = useState<
     'files' | 'trash' | 'shared' | 'members' | 'settings' | 'activity'
@@ -649,6 +653,14 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
 
   const actions: EntryActions = {
     select: selectEntry,
+    click: (entry, e) => {
+      // A finger has neither a double-click nor modifier keys. A tap opens, as it
+      // does everywhere on a phone, until something is selected; from then on
+      // taps add to the selection and take away from it.
+      if (!isTouch()) selectEntry(entry, intentOf(e))
+      else if (selected.length > 0) selectEntry(entry, 'toggle')
+      else actions.open(entry)
+    },
     open: (entry) => {
       if (entry.is_dir) {
         setPath(entry.path)
@@ -917,8 +929,11 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
   )
 
   return (
+    <OpenMenu.Provider value={openMenu}>
     <div className="flex h-dvh bg-background">
       <Sidebar
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
         user={user}
         space={space}
         section={screen}
@@ -977,12 +992,12 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
         }}
       >
         {selected.length > 0 ? (
-          <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-accent/40 px-4">
+          <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-accent/40 px-2 md:px-4">
             <Button variant="ghost" size="icon" aria-label="Clear selection" onClick={clearSelection}>
               <X />
             </Button>
-            <span className="text-sm font-medium">{selected.length} selected</span>
-            <div className="ml-auto flex items-center gap-1">
+            <span className="min-w-0 truncate text-sm font-medium">{selected.length} selected</span>
+            <div className="ml-auto flex items-center md:gap-1">
               {perms.read && (
                 <Button
                   variant="ghost"
@@ -995,13 +1010,13 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
                   }}
                 >
                   <Download />
-                  Download
+                  <span className="max-md:sr-only">Download</span>
                 </Button>
               )}
               {onlyOne && perms.write && perms.delete && (
                 <Button variant="ghost" size="sm" onClick={() => actions.rename(onlyOne)}>
                   <Pencil />
-                  Rename
+                  <span className="max-md:sr-only">Rename</span>
                 </Button>
               )}
               {perms.read && (
@@ -1014,7 +1029,7 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
                   }}
                 >
                   <CopyIcon />
-                  Copy
+                  <span className="max-md:sr-only">Copy</span>
                 </Button>
               )}
               {perms.delete && (
@@ -1027,7 +1042,7 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
                   }}
                 >
                   <Scissors />
-                  Move
+                  <span className="max-md:sr-only">Move</span>
                 </Button>
               )}
               {perms.delete && (
@@ -1038,13 +1053,14 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
                   onClick={() => setDialog({ kind: 'delete', entries: selected })}
                 >
                   <Trash2 />
-                  Delete
+                  <span className="max-md:sr-only">Delete</span>
                 </Button>
               )}
             </div>
           </header>
         ) : (
-          <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+          <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 md:gap-3">
+            <MenuButton />
             <div className="relative w-full max-w-md">
               {searching ? (
                 <Loader2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -1069,7 +1085,7 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
               )}
             </div>
 
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-1 md:gap-2">
               {clipboard && perms.write && (
                 <button
                   type="button"
@@ -1078,7 +1094,7 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
                   className="flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-sm text-primary hover:bg-primary/15"
                 >
                   <ClipboardText className="size-4" />
-                  Paste ({clipboard.entries.length})
+                  <span className="max-md:sr-only">Paste</span> ({clipboard.entries.length})
                 </button>
               )}
               <ViewToggle view={view} onChange={setView} />
@@ -1228,6 +1244,7 @@ export function Browser({ user, onSignedOut }: { user: User; onSignedOut: () => 
         />
       )}
     </div>
+    </OpenMenu.Provider>
   )
 }
 
@@ -1308,6 +1325,12 @@ function freeName(name: string, taken: Set<string>): string {
     const candidate = i === 1 ? `${base} (copy)${ext}` : `${base} (copy ${i})${ext}`
     if (!taken.has(candidate)) return candidate
   }
+}
+
+/** isTouch reports whether a finger is the main way to point here. Asked at each
+ *  click: a tablet changes its answer when a mouse is plugged in. */
+function isTouch(): boolean {
+  return window.matchMedia('(pointer: coarse)').matches
 }
 
 /** intentOf reads the modifier keys the same way everywhere. */
@@ -1409,7 +1432,7 @@ function DisplayOptions({
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <SlidersHorizontal />
-          <span className="hidden sm:inline">Options</span>
+          <span className="max-md:sr-only">Options</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
@@ -1451,8 +1474,16 @@ function DisplayOptions({
 
 function Breadcrumb({ path, onNavigate }: { path: string; onNavigate: (p: string) => void }) {
   const segments = path === '/' ? [] : path.slice(1).split('/')
+  const nav = useRef<HTMLElement>(null)
+
+  // A path too long for the screen scrolls, and the end is the part that says
+  // where you are.
+  useEffect(() => {
+    nav.current?.scrollTo({ left: nav.current.scrollWidth })
+  }, [path])
+
   return (
-    <nav aria-label="Location" className="flex items-center gap-0.5 px-3 py-1.5">
+    <nav ref={nav} aria-label="Location" className="flex shrink-0 items-center gap-0.5 overflow-x-auto px-3 py-1.5">
       <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate('/')}>
         <House className="size-4" aria-hidden />
         Home
@@ -1460,7 +1491,7 @@ function Breadcrumb({ path, onNavigate }: { path: string; onNavigate: (p: string
       {segments.map((segment, index) => {
         const target = '/' + segments.slice(0, index + 1).join('/')
         return (
-          <div key={target} className="flex items-center gap-0.5">
+          <div key={target} className="flex shrink-0 items-center gap-0.5">
             <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
             <Button variant="ghost" size="sm" onClick={() => onNavigate(target)}>
               {segment}
@@ -1611,7 +1642,30 @@ type ListProps = {
 }
 
 // One grid template shared by the column header and every row so they line up.
-const listGrid = 'grid grid-cols-[1.5rem_1fr_6rem_9rem_5rem] items-center gap-3'
+// A list too narrow for the columns folds size and date under the name.
+const listGrid = 'grid grid-cols-[1.5rem_1fr_2rem] items-center gap-3 @xl:grid-cols-[1.5rem_1fr_6rem_9rem_5rem]'
+
+/** MoreButton opens the entry's right-click menu, for where there is no right
+ *  click. It replays the event rather than holding a second copy of the menu. */
+function MoreButton({ entry, className }: { entry: Entry; className: string }) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className={`size-8 text-muted-foreground ${className}`}
+      aria-label={`Actions for ${entry.name}`}
+      onClick={(e) => {
+        e.stopPropagation()
+        const { left, bottom } = e.currentTarget.getBoundingClientRect()
+        e.currentTarget.dispatchEvent(
+          new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: left, clientY: bottom }),
+        )
+      }}
+    >
+      <DotsThreeVertical />
+    </Button>
+  )
+}
 
 /** locationLabel names the folder an entry lives in, for search results. */
 function locationLabel(path: string): string {
@@ -1636,7 +1690,7 @@ function ListView({ rows, sort, onSort, actions, onClearSelection, showLocation 
   return (
     <div
       ref={viewport}
-      className="h-full overflow-auto"
+      className="@container h-full overflow-auto"
       onClick={(e) => e.target === e.currentTarget && onClearSelection()}
     >
       <div className={`${listGrid} sticky top-0 z-10 border-b bg-background px-4 py-2 text-xs font-medium text-muted-foreground`}>
@@ -1690,8 +1744,8 @@ function SortHeader({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-1 outline-none hover:text-foreground focus-visible:text-foreground ${
-        align === 'right' ? 'justify-end' : ''
+      className={`items-center gap-1 outline-none hover:text-foreground focus-visible:text-foreground ${
+        align === 'right' ? 'hidden justify-end @xl:flex' : 'flex'
       } ${active ? 'text-foreground' : ''}`}
     >
       {label}
@@ -1719,8 +1773,8 @@ function ListRow({ entry, actions, showLocation }: { entry: Entry; actions: Entr
               : 'hover:bg-accent/60'
         }`}
         {...drag}
-        onClick={(e) => actions.select(entry, intentOf(e))}
-        onDoubleClick={() => actions.open(entry)}
+        onClick={(e) => actions.click(entry, e)}
+        onDoubleClick={() => !isTouch() && actions.open(entry)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') actions.open(entry)
           else if (e.key === ' ') {
@@ -1744,22 +1798,29 @@ function ListRow({ entry, actions, showLocation }: { entry: Entry; actions: Entr
               <LinkSimple className="size-3.5 shrink-0 text-muted-foreground" aria-label="Shared" />
             )}
           </span>
-          {showLocation && (
+          {showLocation ? (
             <span className="truncate text-xs text-muted-foreground" title={locationLabel(entry.path)}>
               {locationLabel(entry.path)}
+            </span>
+          ) : (
+            <span className="truncate text-xs tabular-nums text-muted-foreground @xl:hidden">
+              {!entry.is_dir && `${formatSize(entry.size)} · `}
+              {formatRelativeTime(entry.mod_time)}
             </span>
           )}
         </span>
 
-        <span className="text-right text-xs tabular-nums text-muted-foreground">
+        <span className="hidden text-right text-xs tabular-nums text-muted-foreground @xl:block">
           {entry.is_dir ? '—' : formatSize(entry.size)}
         </span>
 
-        <span className="text-right text-xs text-muted-foreground">
+        <span className="hidden text-right text-xs text-muted-foreground @xl:block">
           {formatRelativeTime(entry.mod_time)}
         </span>
 
-        <div className="flex items-center justify-end opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <MoreButton entry={entry} className="justify-self-end @xl:pointer-fine:hidden" />
+
+        <div className="hidden items-center justify-end opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 @xl:pointer-fine:flex">
           {!entry.is_dir && (
             <Button
               variant="ghost"
@@ -1857,8 +1918,8 @@ function GridTile({ entry, actions, size, showLocation }: { entry: Entry; action
               : 'border-transparent hover:border-border hover:bg-accent/60'
         }`}
         {...drag}
-        onClick={(e) => actions.select(entry, intentOf(e))}
-        onDoubleClick={() => actions.open(entry)}
+        onClick={(e) => actions.click(entry, e)}
+        onDoubleClick={() => !isTouch() && actions.open(entry)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') actions.open(entry)
           else if (e.key === ' ') {
@@ -1885,6 +1946,10 @@ function GridTile({ entry, actions, size, showLocation }: { entry: Entry; action
               <LinkSimple className="size-3.5" />
             </span>
           )}
+          <MoreButton
+            entry={entry}
+            className="absolute bottom-1.5 right-1.5 hidden bg-background/85 backdrop-blur-sm pointer-coarse:inline-flex"
+          />
         </div>
         <div className="min-w-0 px-1">
           <p className="line-clamp-2 break-words text-sm">{entry.name}</p>

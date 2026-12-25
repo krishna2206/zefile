@@ -6,6 +6,7 @@ import { Empty } from '../App'
 import { api, ApiError, type Entry, type Share } from '@/api'
 import { entryKind, formatRelativeTime } from '@/lib/files'
 import { Button } from '@/components/ui/button'
+import { MenuButton } from '@/components/app-sidebar'
 
 /**
  * SharesScreen lists the owner's public links and lets them be revoked. Links
@@ -44,6 +45,7 @@ export function SharesScreen() {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        <MenuButton />
         <h1 className="font-serif text-xl font-semibold tracking-tight">Shared</h1>
       </header>
 

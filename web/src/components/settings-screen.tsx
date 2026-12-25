@@ -6,6 +6,7 @@ import { toDataURL } from 'qrcode'
 import { api, ApiError, type SessionInfo, type User } from '@/api'
 import { formatRelativeTime } from '@/lib/files'
 import { Button } from '@/components/ui/button'
+import { MenuButton } from '@/components/app-sidebar'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TokensSection } from '@/components/tokens-section'
@@ -44,6 +45,7 @@ export function SettingsScreen({ me, onSignedOut }: { me: User; onSignedOut: () 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        <MenuButton />
         <h1 className="font-serif text-xl font-semibold tracking-tight">Settings</h1>
       </header>
 
@@ -453,7 +455,7 @@ function SessionsSection({ onSignedOut }: { onSignedOut: () => void }) {
               <li key={session.id} className="flex items-center gap-3 px-3 py-2.5">
                 <Icon className="size-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 truncate text-sm">
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
                     {deviceLabel(session.user_agent)}
                     {session.current && (
                       <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">This device</span>

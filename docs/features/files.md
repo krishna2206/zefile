@@ -5,6 +5,9 @@ Everything you see is something you are allowed to see: [permissions](/features/
 are enforced on every listing, and a recursive [search](/features/search) never
 returns a path you could not otherwise reach.
 
+On a phone or a tablet, a tap opens a file or folder and **⋮** holds everything
+else. Opening that menu also selects the entry; tap others to add them.
+
 ## Uploading
 
 Drag in files or a whole folder tree. Uploads are **resumable** (tus): a 40 GB

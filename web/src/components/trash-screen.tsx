@@ -6,6 +6,7 @@ import { Empty } from '../App'
 import { api, ApiError, formatSize, type Entry, type TrashItem } from '@/api'
 import { entryKind, formatRelativeTime } from '@/lib/files'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { MenuButton } from '@/components/app-sidebar'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -80,6 +81,7 @@ export function TrashScreen({ onChanged }: { onChanged: () => void }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        <MenuButton />
         <h1 className="font-serif text-xl font-semibold tracking-tight">Trash</h1>
         <Button
           variant="outline"

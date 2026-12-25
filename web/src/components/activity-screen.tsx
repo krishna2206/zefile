@@ -16,6 +16,7 @@ import { Empty } from '../App'
 import { api, ApiError, type AuditEntry } from '@/api'
 import { formatRelativeTime } from '@/lib/files'
 import { Button } from '@/components/ui/button'
+import { MenuButton } from '@/components/app-sidebar'
 
 // Each action maps to a short human label and an icon. Unknown actions fall back
 // to their raw name, so a newer server never renders a blank row.
@@ -88,6 +89,7 @@ export function ActivityScreen() {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        <MenuButton />
         <h1 className="font-serif text-xl font-semibold tracking-tight">Activity</h1>
       </header>
 
