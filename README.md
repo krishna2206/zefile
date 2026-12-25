@@ -66,7 +66,7 @@ codebase except the lessons it documented.
   granted to a group reaches everyone in it, and a folder you were granted is
   reachable through the directories above it without exposing their contents.
 - Admins manage accounts (promote, disable, remove) and groups; everyone manages
-  their own password and sessions — shown by device, **location** and IP address.
+  their own password and sessions — shown by device and **location**, with the IP address on hover.
 - **Two-factor authentication** (TOTP) and single-use **recovery codes** to reset a
   forgotten password — no email anywhere.
 - An **audit log** records every sensitive action; how long it, and the trash, are

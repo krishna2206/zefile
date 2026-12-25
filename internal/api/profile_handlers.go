@@ -56,6 +56,7 @@ type sessionSummary struct {
 	UserAgent  string    `json:"user_agent,omitempty"`
 	IP         string    `json:"ip,omitempty"`
 	Location   string    `json:"location,omitempty"`
+	Country    string    `json:"country,omitempty"`
 	CreatedAt  time.Time `json:"created_at"`
 	LastSeenAt time.Time `json:"last_seen_at"`
 }
@@ -79,12 +80,14 @@ func (s *Server) handleListSessions(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]sessionSummary, 0, len(sessions))
 	for _, sess := range sessions {
+		place := s.geoip.Lookup(sess.IP)
 		out = append(out, sessionSummary{
 			ID:         sess.ID,
 			Current:    sess.ID == c.session.ID,
 			UserAgent:  sess.UserAgent,
 			IP:         sess.IP,
-			Location:   s.geoip.Lookup(sess.IP),
+			Location:   place.Name,
+			Country:    place.Country,
 			CreatedAt:  sess.CreatedAt,
 			LastSeenAt: sess.LastSeenAt,
 		})

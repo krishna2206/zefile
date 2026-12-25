@@ -92,6 +92,8 @@ export type SessionInfo = {
   user_agent?: string
   ip?: string
   location?: string
+  /** ISO 3166-1 alpha-2, like "MG". */
+  country?: string
   created_at: string
   last_seen_at: string
 }

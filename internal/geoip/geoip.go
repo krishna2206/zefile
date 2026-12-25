@@ -1,7 +1,7 @@
 // Package geoip turns an IP address into a human place — "Antananarivo,
 // Analamanga" — for the sessions screen, reading a local MaxMind-format database
 // entirely offline. There is never an outbound request: if no database is
-// present, lookups return the empty string and the interface simply shows no
+// present, lookups return an empty Place and the interface simply shows no
 // location. The database is optional; the published image ships one, a
 // from-source build without it degrades gracefully.
 package geoip
@@ -17,6 +17,16 @@ import (
 // valid and reports every lookup as unknown.
 type Locator struct {
 	db *maxminddb.Reader
+}
+
+// Place is where an address is. Its zero value means nowhere known.
+type Place struct {
+	// Name reads like "Antananarivo, Analamanga", or is the country alone when
+	// nothing finer is known.
+	Name string
+
+	// Country is the ISO 3166-1 alpha-2 code, like "MG".
+	Country string
 }
 
 // Open returns a Locator over the first database that opens among paths. When
@@ -37,16 +47,16 @@ func Open(paths ...string) *Locator {
 // Enabled reports whether a database is loaded.
 func (l *Locator) Enabled() bool { return l != nil && l.db != nil }
 
-// Lookup returns a place like "Antananarivo, Analamanga" for an IP, falling back
-// to the country, then to the empty string when nothing is known — or when there
-// is no database, or the address is private (a proxy hop that never geolocates).
-func (l *Locator) Lookup(addr string) string {
+// Lookup returns the place of an IP, or the zero Place when nothing is known —
+// or when there is no database, or the address is private (a proxy hop that
+// never geolocates).
+func (l *Locator) Lookup(addr string) Place {
 	if l == nil || l.db == nil {
-		return ""
+		return Place{}
 	}
 	ip := net.ParseIP(strings.TrimSpace(addr))
 	if ip == nil || ip.IsPrivate() || ip.IsLoopback() {
-		return ""
+		return Place{}
 	}
 
 	var rec struct {
@@ -57,11 +67,12 @@ func (l *Locator) Lookup(addr string) string {
 			Names map[string]string `maxminddb:"names"`
 		} `maxminddb:"subdivisions"`
 		Country struct {
-			Names map[string]string `maxminddb:"names"`
+			ISOCode string            `maxminddb:"iso_code"`
+			Names   map[string]string `maxminddb:"names"`
 		} `maxminddb:"country"`
 	}
 	if err := l.db.Lookup(ip, &rec); err != nil {
-		return ""
+		return Place{}
 	}
 
 	city := rec.City.Names["en"]
@@ -77,10 +88,11 @@ func (l *Locator) Lookup(addr string) string {
 	if region != "" && region != city {
 		parts = append(parts, region)
 	}
-	if len(parts) > 0 {
-		return strings.Join(parts, ", ")
+	place := Place{Name: strings.Join(parts, ", "), Country: rec.Country.ISOCode}
+	if place.Name == "" {
+		place.Name = rec.Country.Names["en"]
 	}
-	return rec.Country.Names["en"]
+	return place
 }
 
 // Close releases the database, if any.

@@ -367,6 +367,21 @@ function Field({ label, error, children }: { label: string; error?: string; chil
   )
 }
 
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' })
+
+/** Flag draws a country as its emoji, which is its two letters shifted into the
+ *  regional indicator block. Windows has no flag glyphs, so there a browser that
+ *  does not bring its own shows the letters instead. */
+function Flag({ country }: { country: string }) {
+  if (!/^[A-Z]{2}$/.test(country)) return null
+  const emoji = String.fromCodePoint(...[...country].map((c) => c.charCodeAt(0) - 0x41 + 0x1f1e6))
+  return (
+    <span role="img" aria-label={countryNames.of(country)} className="mr-0.5">
+      {emoji}
+    </span>
+  )
+}
+
 function SessionsSection({ onSignedOut }: { onSignedOut: () => void }) {
   const [sessions, setSessions] = useState<SessionInfo[]>([])
   const [loading, setLoading] = useState(true)
@@ -444,10 +459,9 @@ function SessionsSection({ onSignedOut }: { onSignedOut: () => void }) {
                       <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">This device</span>
                     )}
                   </p>
-                  <p className="text-xs break-words text-muted-foreground">
-                    {session.location && `${session.location} · `}
-                    {session.ip && `${session.ip} · `}
-                    active {formatRelativeTime(session.last_seen_at)}
+                  <p className="truncate text-xs text-muted-foreground" title={session.ip}>
+                    {session.country && <Flag country={session.country} />}
+                    {session.location && `${session.location} · `}active {formatRelativeTime(session.last_seen_at)}
                   </p>
                 </div>
                 <Button
