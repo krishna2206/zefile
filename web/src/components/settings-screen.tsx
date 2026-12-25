@@ -444,8 +444,10 @@ function SessionsSection({ onSignedOut }: { onSignedOut: () => void }) {
                       <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">This device</span>
                     )}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {session.location && `${session.location} · `}active {formatRelativeTime(session.last_seen_at)}
+                  <p className="text-xs break-words text-muted-foreground">
+                    {session.location && `${session.location} · `}
+                    {session.ip && `${session.ip} · `}
+                    active {formatRelativeTime(session.last_seen_at)}
                   </p>
                 </div>
                 <Button

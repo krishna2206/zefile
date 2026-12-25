@@ -1153,6 +1153,42 @@ func TestProfilePasswordAndSessions(t *testing.T) {
 	}
 }
 
+// The test server is reached over loopback, which stands in for the reverse
+// proxy. A session opened from one address and used from another shows the
+// latter, so a device that moves network is not listed where it used to be.
+func TestSessionShowsTheVisitorBehindCloudflare(t *testing.T) {
+	t.Parallel()
+
+	c := newClient(t)
+	c.setUp()
+
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, c.server.URL+"/api/v1/auth/sessions", nil)
+	if err != nil {
+		t.Fatalf("build request: %v", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("X-Real-Ip", "197.234.242.90")
+	req.Header.Set("Cf-Connecting-Ip", "129.222.109.11")
+	resp, err := c.server.Client().Do(req)
+	if err != nil {
+		t.Fatalf("list sessions: %v", err)
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatalf("read body: %v", err)
+	}
+
+	got := decode[struct {
+		Sessions []struct {
+			IP string `json:"ip"`
+		} `json:"sessions"`
+	}](t, raw)
+	if len(got.Sessions) != 1 || got.Sessions[0].IP != "129.222.109.11" {
+		t.Fatalf("sessions = %+v, want one at the visitor's address", got.Sessions)
+	}
+}
+
 // invite creates a non-admin account and returns its id and session token.
 func (c *client) invite(username string) (int64, string) {
 	c.t.Helper()
